@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+The model ID types follow two catalog changes. MiniMax H3 Turbo moved from `lightx2v/minimax-h3-turbo` to `wiro/minimax-h3-turbo`, so `WiroVideoModelId` lists the new ID; the old one is no longer accepted by Wiro, so code that used it has to switch. `wiro/instructpix2pix`, which left the catalog, is no longer in `WiroImageModelId`. The provider is the same as in 0.2.2.
+
 ## 0.2.2
 
-The model ID types for autocomplete (`WiroImageModelId`, `WiroSpeechModelId`, `WiroTranscriptionModelId` and `WiroVideoModelId`) list today's catalog: 12 models were added, among them `bytedance/seedream-5-5`, `klingai/kling-image-v4`, `bytedance/seedance-v2-5-flash` and `lightx2v/minimax-h3-turbo`, and `bytedance/seedance-pro-v1-5`, which left the catalog, was removed. Any other model ID still works as a string. `scripts/update-media-model-ids.mjs` leaves out live-session models by Wiro's renamed price method, `per-realtime-turn`. The provider is the same as in 0.2.1.
+The model ID types for autocomplete (`WiroImageModelId`, `WiroSpeechModelId`, `WiroTranscriptionModelId` and `WiroVideoModelId`) list today's catalog: 12 models were added, among them `bytedance/seedream-5-5`, `klingai/kling-image-v4`, `bytedance/seedance-v2-5-flash` and `lightx2v/minimax-h3-turbo` (now `wiro/minimax-h3-turbo`, see 0.2.3), and `bytedance/seedance-pro-v1-5`, which left the catalog, was removed. Any other model ID still works as a string. `scripts/update-media-model-ids.mjs` leaves out live-session models by Wiro's renamed price method, `per-realtime-turn`. The provider is the same as in 0.2.1.
 
 ## 0.2.1
 
