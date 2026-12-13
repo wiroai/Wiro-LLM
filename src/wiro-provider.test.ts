@@ -38,7 +38,7 @@ function mockFetch(respond: () => Response) {
   return { fetch, requests };
 }
 
-const MODEL = 'openai/gpt-5-4-nano';
+const MODEL = 'openai/gpt-6-luna';
 
 function completion(
   message: Record<string, unknown>,

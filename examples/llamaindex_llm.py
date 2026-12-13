@@ -8,7 +8,7 @@ import os
 from llama_index.llms.openai_like import OpenAILike
 
 llm = OpenAILike(
-    model="openai/gpt-5-4-nano",
+    model="openai/gpt-6-luna",
     api_base="https://llm.wiro.ai/v1",
     api_key=os.environ["WIRO_API_KEY"],
     is_chat_model=True,
