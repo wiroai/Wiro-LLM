@@ -24,7 +24,7 @@ const P_IMAGE = tool('pruna/p-image', [
   param('seed', 'text', { defaultvalue: '0' }),
 ]);
 
-const GPT_IMAGE = tool('openai/gpt-image-2', [
+const GPT_IMAGE = tool('openai/gpt-image-2-6-sunburst', [
   param('inputImage', 'combinefileinput', { defaultvalue: 'https://cdn.wiro.ai/sample.jpg' }),
   param('prompt', 'textarea', { required: true }),
   param('inputImageMask', 'combinefileinput'),
@@ -62,7 +62,7 @@ const REMOVE_BACKGROUND = tool('wiro/remove-background', [
 
 const TOOLS = {
   'pruna/p-image': P_IMAGE,
-  'openai/gpt-image-2': GPT_IMAGE,
+  'openai/gpt-image-2-6-sunburst': GPT_IMAGE,
   'wiro/flux-2-dev': FLUX,
   'wiro/remove-background': REMOVE_BACKGROUND,
 };
@@ -159,7 +159,7 @@ describe('generateImage', () => {
 
   it('fills in required settings with their catalog defaults', async () => {
     const { wiro, runRequests } = setup();
-    await generateImage({ model: wiro.image('openai/gpt-image-2'), prompt: 'A cat' });
+    await generateImage({ model: wiro.image('openai/gpt-image-2-6-sunburst'), prompt: 'A cat' });
     expect(runRequests()[0]?.json).toEqual({
       prompt: 'A cat',
       samples: 1,
@@ -172,7 +172,7 @@ describe('generateImage', () => {
   it('maps a size to the ratio and resolution of models without width and height', async () => {
     const { wiro, runRequests } = setup();
     const result = await generateImage({
-      model: wiro.image('openai/gpt-image-2'),
+      model: wiro.image('openai/gpt-image-2-6-sunburst'),
       prompt: 'A cat',
       size: '1536x1024',
     });
@@ -216,7 +216,7 @@ describe('generateImage', () => {
 
   it('asks for as many images per task as the model allows', async () => {
     const { wiro } = setup();
-    const model = wiro.image('openai/gpt-image-2');
+    const model = wiro.image('openai/gpt-image-2-6-sunburst');
     const max = model.maxImagesPerCall;
     expect(typeof max === 'function' ? await max({ modelId: model.modelId }) : max).toBe(10);
     const single = wiro.image('pruna/p-image').maxImagesPerCall;
@@ -247,7 +247,7 @@ describe('generateImage', () => {
   it('sends image bytes in a multipart request', async () => {
     const { wiro, runRequests } = setup();
     await generateImage({
-      model: wiro.image('openai/gpt-image-2'),
+      model: wiro.image('openai/gpt-image-2-6-sunburst'),
       prompt: { text: 'Make it snowy', images: [PNG_BYTES] },
       providerOptions: { wiro: { quality: 'medium' } },
     });
@@ -267,7 +267,7 @@ describe('generateImage', () => {
   it('sends image URLs as a list for combined file inputs', async () => {
     const { wiro, runRequests } = setup();
     await generateImage({
-      model: wiro.image('openai/gpt-image-2'),
+      model: wiro.image('openai/gpt-image-2-6-sunburst'),
       prompt: {
         text: 'Merge them',
         images: ['https://example.com/a.png', 'https://example.com/b.png'],
@@ -281,7 +281,7 @@ describe('generateImage', () => {
   it('sends a mask to the mask input', async () => {
     const { wiro, runRequests } = setup();
     await generateImage({
-      model: wiro.image('openai/gpt-image-2'),
+      model: wiro.image('openai/gpt-image-2-6-sunburst'),
       prompt: {
         text: 'Fill it',
         images: ['https://example.com/a.png'],
@@ -327,8 +327,8 @@ describe('generateImage', () => {
 
   it('reports whether a model edits images and takes masks', async () => {
     const { wiro } = setup();
-    expect(await wiro.image('openai/gpt-image-2').supportsFileInputs).toBe(true);
-    expect(await wiro.image('openai/gpt-image-2').supportsMaskInputs).toBe(true);
+    expect(await wiro.image('openai/gpt-image-2-6-sunburst').supportsFileInputs).toBe(true);
+    expect(await wiro.image('openai/gpt-image-2-6-sunburst').supportsMaskInputs).toBe(true);
     expect(await wiro.image('pruna/p-image').supportsFileInputs).toBe(false);
     expect(await wiro.image('nobody/unknown').supportsFileInputs).toBeUndefined();
   });

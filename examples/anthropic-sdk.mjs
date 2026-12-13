@@ -14,7 +14,7 @@ const client = new Anthropic({
 });
 
 const message = await client.messages.create({
-  model: 'openai/gpt-5-4-nano',
+  model: 'openai/gpt-6-luna',
   max_tokens: 512,
   messages: [{ role: 'user', content: 'Explain what an API gateway does in one sentence.' }],
 });

@@ -4,7 +4,7 @@
 //   npm run build
 //   WIRO_API_KEY=your-api-key node scripts/smoke.mjs
 //
-// It makes five calls on openai/gpt-5-4-nano: generateText, streamText, a tool
+// It makes five calls on openai/gpt-6-luna: generateText, streamText, a tool
 // loop (one call for the tool call, one for the answer) and Output.object.
 // Each call has to report its cost in providerMetadata.wiro.cost. Retries are
 // off, and a sixth request is refused before it is sent. The key is only read
@@ -14,7 +14,7 @@ import { generateText, isStepCount, Output, streamText, tool } from 'ai';
 import { z } from 'zod';
 import { createWiro } from '../dist/index.js';
 
-const MODEL = 'openai/gpt-5-4-nano';
+const MODEL = 'openai/gpt-6-luna';
 const MAX_REQUESTS = 5;
 
 let requests = 0;

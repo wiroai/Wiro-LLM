@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.4
+
+The examples and the model ID types move off OpenAI models that are shut down or shutting down. The provider is the same as in 0.2.3.
+
+- Every example, the README, the agent skill and the live smoke script use `openai/gpt-6-luna` in place of `openai/gpt-5-4-nano`, which OpenAI shuts down on April 1, 2027. The image examples use `openai/gpt-image-2-6-sunburst` in place of `openai/gpt-image-2`, which OpenAI shuts down on February 10, 2027.
+- `WiroChatModelId` lists the models the gateway serves today. `openai/gpt-5-nano` and `openai/gpt-5-mini`, which OpenAI shut down on December 11, 2026, are gone, and `openai/gpt-5-4-nano` is left out of autocomplete. New in the list are `openai/gpt-6-2-sol` and `openai/gpt-6-2-astra`, among others; `bytedance/seed-v2-lite`, `bytedance/seed-v2-mini` and `google/gemini-2-5-flash`, which the gateway no longer serves, are gone.
+- `WiroImageModelId` lists today's catalog: `openai/gpt-image-1-5`, which left the catalog, is gone, and `openai/gpt-image-2` and `openai/gpt-image-2-custom` are left out of autocomplete. The other media ID types follow the catalog too.
+- Any model ID still works as a string, so code that names one of these models compiles as before; Wiro answers with an error once the model is shut down.
+
 ## 0.2.3
 
 The model ID types follow two catalog changes. MiniMax H3 Turbo moved from `lightx2v/minimax-h3-turbo` to `wiro/minimax-h3-turbo`, so `WiroVideoModelId` lists the new ID; the old one is no longer accepted by Wiro, so code that used it has to switch. `wiro/instructpix2pix`, which left the catalog, is no longer in `WiroImageModelId`. The provider is the same as in 0.2.2.

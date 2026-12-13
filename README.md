@@ -43,7 +43,7 @@ import { wiro } from '@wiro-ai/wiro-llm';
 import { generateText } from 'ai';
 
 const { text } = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   prompt: 'Explain what an API gateway does in one sentence.',
 });
 
@@ -103,7 +103,7 @@ import { generateText, isStepCount, tool } from 'ai';
 import { z } from 'zod';
 
 const { text } = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   tools: {
     getWeather: tool({
       description: 'Get the current weather for a city',
@@ -123,7 +123,7 @@ import { generateText, Output } from 'ai';
 import { z } from 'zod';
 
 const { output } = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   output: Output.object({
     schema: z.object({ name: z.string(), country: z.string(), population: z.number() }),
   }),
@@ -139,7 +139,7 @@ The schema goes to the model as `response_format` of type `json_schema`. [`GET /
 
 ```js
 const { text } = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   providerOptions: { wiro: { reasoningEffort: 'low' } },
   prompt: 'Is 97 a prime number? Answer yes or no.',
 });
@@ -153,7 +153,7 @@ Each response carries the amount the call was billed, in USD, and the provider p
 
 ```js
 const result = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   prompt: 'Explain what an API gateway does in one sentence.',
 });
 
@@ -195,7 +195,7 @@ With `n` above 1, a model with an image count setting makes all the images in on
 
 ### Image editing
 
-Pass your pictures in `prompt.images` to a model that takes input images, such as `google/nano-banana`, `openai/gpt-image-2` or `wiro/flux-2-dev`:
+Pass your pictures in `prompt.images` to a model that takes input images, such as `google/nano-banana`, `openai/gpt-image-2-6-sunburst` or `wiro/flux-2-dev`:
 
 ```js
 import { readFile } from 'node:fs/promises';
@@ -217,7 +217,7 @@ Every model has settings of its own, listed on its page in the [model catalog](h
 
 ```js
 await generateImage({
-  model: wiro.image('openai/gpt-image-2'),
+  model: wiro.image('openai/gpt-image-2-6-sunburst'),
   prompt: 'A product photo of a ceramic mug on a linen tablecloth',
   aspectRatio: '3:2',
   providerOptions: { wiro: { quality: 'high', resolution: '2k' } },
@@ -361,7 +361,7 @@ const anthropic = createAnthropic({
   apiKey: process.env.WIRO_API_KEY,
 });
 
-const viaResponses = openai.responses('openai/gpt-5-4-nano');
+const viaResponses = openai.responses('openai/gpt-6-luna');
 const viaMessages = anthropic('claude/sonnet-5');
 ```
 
@@ -413,7 +413,7 @@ npm test
 npm run build
 ```
 
-The tests use a mocked `fetch` and make no network calls. Two scripts check the built package against the live API, billed to the project behind `WIRO_API_KEY`, and are not part of CI. `scripts/smoke.mjs` makes five small chat calls on `openai/gpt-5-4-nano`, and `scripts/smoke-media.mjs` runs one image, one speech, one transcription and one video task on low-cost models:
+The tests use a mocked `fetch` and make no network calls. Two scripts check the built package against the live API, billed to the project behind `WIRO_API_KEY`, and are not part of CI. `scripts/smoke.mjs` makes five small chat calls on `openai/gpt-6-luna`, and `scripts/smoke-media.mjs` runs one image, one speech, one transcription and one video task on low-cost models:
 
 ```bash
 npm run build

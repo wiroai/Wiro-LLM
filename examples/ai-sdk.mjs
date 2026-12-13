@@ -7,7 +7,7 @@ import { wiro } from '@wiro-ai/wiro-llm';
 import { generateText } from 'ai';
 
 const { text, usage, providerMetadata } = await generateText({
-  model: wiro('openai/gpt-5-4-nano'),
+  model: wiro('openai/gpt-6-luna'),
   prompt: 'Explain what an API gateway does in one sentence.',
 });
 

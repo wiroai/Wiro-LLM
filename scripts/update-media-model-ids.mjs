@@ -28,12 +28,19 @@ const GROUPS = [
 ];
 
 // Left out of the lists: models for adult content, live sessions that a
-// one-shot call cannot drive, and models hidden from the catalog.
+// one-shot call cannot drive, models hidden from the catalog, and models their
+// maker shuts down soon, so new code starts on their successor. Those still
+// run as plain strings until their shutdown date.
 const HIDDEN = /uncensored|decensored|abliterated|obliterated|heretic|nsfw/i;
+const SHUTTING_DOWN = new Set([
+  'openai/gpt-image-2', // 2027-02-10, successor openai/gpt-image-2-6-sunburst
+  'openai/gpt-image-2-custom', // 2027-02-10, successor openai/gpt-image-2-6-sunburst-custom
+]);
 
 function listed(model) {
   const slug = `${model.cleanslugowner}/${model.cleanslugproject}`;
   if (HIDDEN.test(`${slug} ${model.title ?? ''}`)) return false;
+  if (SHUTTING_DOWN.has(slug)) return false;
   if (String(model.noindex) === '1') return false;
   const categories = (model.categories ?? []).map((category) => String(category).toLowerCase());
   if (categories.some((category) => category.includes('realtime')) || slug.includes('realtime')) {

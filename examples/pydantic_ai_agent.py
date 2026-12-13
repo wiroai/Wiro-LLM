@@ -10,7 +10,7 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 model = OpenAIChatModel(
-    "openai/gpt-5-4-nano",
+    "openai/gpt-6-luna",
     provider=OpenAIProvider(
         base_url="https://llm.wiro.ai/v1",
         api_key=os.environ["WIRO_API_KEY"],
