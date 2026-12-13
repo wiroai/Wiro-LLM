@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.5
+
+The media model ID types leave out five models that Wiro retires this week, so autocomplete offers their successors. The provider is the same as in 0.2.4.
+
+- `WiroImageModelId` no longer lists `fireredteam/firered-image-edit`, `black-forest-labs/flux-1-fill-dev` and `wiroai/flux-upscaler`, which Wiro retires on December 14, 2026. Their successors are `fireredteam/firered-image-edit-1-1`, `yijunwang2/moss-anypaint` and `kandinskylab/kandinsky-imagesr-2-0`.
+- `WiroSpeechModelId` no longer lists `google/gemini-3-1-tts` and `google/gemini-2-5-tts`, which Wiro retires on December 17, 2026. Their successor is `google/gemini-3-8-flash-tts`.
+- `scripts/update-media-model-ids.mjs` leaves the five out with the other models that shut down soon.
+- Any model ID still works as a string, so code that names one of these models compiles as before; Wiro answers with an error once the model is retired.
+
 ## 0.2.4
 
 The examples and the model ID types move off OpenAI models that are shut down or shutting down. The provider is the same as in 0.2.3.
