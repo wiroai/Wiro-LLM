@@ -285,6 +285,90 @@ describe('streamText', () => {
   });
 });
 
+// Synthetic values only.
+const PII_CLIENT = {
+  piiprotection: 'client',
+  piimasked: 2,
+  piinames: { '[PERSON_1]': '[PERSON_4821]' },
+  piiadded: [{ placeholder: '[EMAIL_17]', kind: 'EMAIL', value: 'maya.lopez@example.com' }],
+};
+
+describe('PII Protection', () => {
+  it('sends the level in the header the provider or the call names', async () => {
+    const { fetch, requests } = mockFetch(() => jsonResponse(completion({ content: 'Hi' })));
+    const protectedWiro = createWiro({
+      apiKey: 'test-key',
+      fetch,
+      headers: { 'x-wiro-pii-protection': 'ai' },
+    });
+
+    await generateText({ model: protectedWiro(MODEL), prompt: 'Say hello' });
+    await generateText({
+      model: createWiro({ apiKey: 'test-key', fetch })(MODEL),
+      headers: { 'x-wiro-pii-protection': 'live' },
+      prompt: 'Say hello',
+    });
+
+    expect(requests[0].headers['x-wiro-pii-protection']).toBe('ai');
+    expect(requests[1].headers['x-wiro-pii-protection']).toBe('live');
+  });
+
+  it('sends providerOptions.wiro.piiprotection and piinew in the request body', async () => {
+    const { fetch, requests } = mockFetch(() => jsonResponse(completion({ content: 'Hi' })));
+
+    await generateText({
+      model: createWiro({ apiKey: 'test-key', fetch })(MODEL),
+      providerOptions: { wiro: { piiprotection: 'client', piinew: ['[PERSON_1]'] } },
+      prompt: 'Write a welcome note to [PERSON_1].',
+    });
+
+    expect(requests[0].body.piiprotection).toBe('client');
+    expect(requests[0].body.piinew).toEqual(['[PERSON_1]']);
+  });
+
+  it("puts the answer's PII result in providerMetadata.wiro beside the cost", async () => {
+    const { fetch } = mockFetch(() =>
+      jsonResponse({
+        ...completion({ content: 'Welcome, [PERSON_4821]!' }, { cost: 0.000021 }),
+        ...PII_CLIENT,
+      }),
+    );
+
+    const result = await generateText({
+      model: createWiro({ apiKey: 'test-key', fetch })(MODEL),
+      prompt: 'Write a welcome note to [PERSON_1].',
+    });
+
+    expect(result.providerMetadata?.wiro).toEqual({ ...PII_CLIENT, cost: 0.000021 });
+  });
+
+  it("keeps the PII result of a stream's first chunk and the cost of its last", async () => {
+    const [first, ...rest] = streamChunks;
+    const { fetch } = mockFetch(() => eventStreamResponse([{ ...first, ...PII_CLIENT }, ...rest]));
+
+    const result = streamText({
+      model: createWiro({ apiKey: 'test-key', fetch })(MODEL),
+      prompt: 'Write a welcome note to [PERSON_1].',
+    });
+    await result.consumeStream();
+
+    expect((await result.providerMetadata)?.wiro).toEqual({ ...PII_CLIENT, cost: 0.000018 });
+  });
+
+  it('adds nothing when the answer has no PII result', async () => {
+    const { fetch } = mockFetch(() =>
+      jsonResponse(completion({ content: 'Hi' }, { cost: 0.000021 })),
+    );
+
+    const result = await generateText({
+      model: createWiro({ apiKey: 'test-key', fetch })(MODEL),
+      prompt: 'Say hello',
+    });
+
+    expect(result.providerMetadata?.wiro).toEqual({ cost: 0.000021 });
+  });
+});
+
 describe('API key', () => {
   it('reads WIRO_API_KEY when the request is made, not when the provider is created', async () => {
     const { fetch, requests } = mockFetch(() => jsonResponse(completion({ content: 'Hi' })));

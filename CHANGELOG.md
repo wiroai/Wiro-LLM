@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.6
+
+Chat calls return the gateway's PII Protection result.
+
+- `providerMetadata.wiro` carries `piiprotection`, `piimasked` and, when the gateway sends them, `piiwarning`, `piinames` and `piiadded`, beside `cost`, for `generateText` and `streamText` alike. At the `client` and `live` levels `piiadded` is the only copy of the values Wiro masked in transit.
+- The README shows how to name a level, with the `x-wiro-pii-protection` header or `providerOptions.wiro.piiprotection`, and how to send your own placeholders in `providerOptions.wiro.piinew`.
+- A call without a level is answered as before.
+
 ## 0.2.5
 
 The media model ID types leave out five models that Wiro retires this week, so autocomplete offers their successors. The provider is the same as in 0.2.4.
