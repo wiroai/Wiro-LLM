@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7
+
+The README describes PII Protection as Wiro runs it now. The provider is the same as in 0.2.6.
+
+- At `ai`, a placeholder the model writes without its brackets, such as `PERSON_1`, now comes back with its value too, so the README no longer says it stays as the model wrote it.
+- The text that follows a tool call now comes back with the values even without a `session_id`, so the README no longer asks for the same `session_id` on every step of a tool loop. It still suggests one `session_id` across the turns of a conversation, so a value keeps its placeholder from turn to turn.
+
 ## 0.2.6
 
 Chat calls return the gateway's PII Protection result.
