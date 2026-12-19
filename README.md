@@ -173,7 +173,7 @@ const total = result.steps.reduce(
 
 ## PII Protection
 
-The gateway's [PII Protection](https://wiro.ai/docs/completions-api#gateway-pii-protection) keeps the personal data in a chat call away from the model. Name the level, `ai`, `client` or `live`, in the `x-wiro-pii-protection` header, for every call of a provider or for one call:
+The gateway's [PII Protection](https://wiro.ai/docs/completions-api#gateway-pii-protection) keeps the personal data in a chat call away from the model. Name the level, `ai`, `client` or `live`, in the `x-wiro-pii-protection` header, for every chat call of a provider or for one call. Only chat calls read it: the provider's image, speech, transcription and video calls ignore it.
 
 ```js
 const privateWiro = createWiro({ headers: { 'x-wiro-pii-protection': 'ai' } });
@@ -187,9 +187,9 @@ console.log(text); // the model read placeholders; the text has the values again
 console.log(providerMetadata?.wiro?.piiprotection); // 'ai'
 ```
 
-`headers: { 'x-wiro-pii-protection': 'ai' }` on `generateText` or `streamText` protects that call alone, and `providerOptions: { wiro: { piiprotection: 'ai' } }` sends the same level in the request body. Send it on every call: a call without a level runs at `off`.
+`headers: { 'x-wiro-pii-protection': 'ai' }` on `generateText` or `streamText` protects that call alone, and `providerOptions: { wiro: { piiprotection: 'ai' } }` sends the same level in the request body. Send it on every call: a call without a level runs at `off`. `providerMetadata.wiro.piiprotection` confirms the level a call ran at; when it is missing, the call ran at `off`.
 
-The answer's PII result is in `providerMetadata.wiro`, beside the cost: `piiprotection` (the level applied), `piimasked` (how many different placeholders the text holds) and, when they apply, `piiwarning`, `piinames` and `piiadded`. At `ai` the model reads placeholders such as `[PERSON_1]` and the text you get back, tool call arguments included, has the values again. At `client` and `live` Wiro keeps no value: mask the text yourself and list your placeholders in `providerOptions: { wiro: { piinew: ['[PERSON_1]'] } }`. The text then holds placeholders, `piinames` gives each of yours its final name, and `piiadded` lists once the values Wiro masked in transit. Keep them: Wiro does not. With `streamText`, read them once the stream has finished, as the cost.
+The answer's PII result is in `providerMetadata.wiro`, beside the cost: `piiprotection` (the level applied), `piimasked` (how many different placeholders the run's text holds) and, when they apply, `piiwarning`, `piinames` and `piiadded`. At `ai` the model reads placeholders such as `[PERSON_1]` and the text you get back, tool call arguments included, has the values again; a placeholder the model writes without its brackets, such as `PERSON_1`, stays as the model wrote it. At `client` and `live` Wiro keeps no value: mask the text yourself and list your placeholders in `providerOptions: { wiro: { piinew: ['[PERSON_1]'] } }`. The text then holds placeholders, `piinames` gives each of yours its final name, and `piiadded` lists once the values Wiro masked in transit. Keep them: Wiro does not. With tools, each step is its own request with its own result: `providerMetadata` holds the last step's, and `steps[i].providerMetadata.wiro` holds each step's. With `streamText`, read them once the stream has finished, as the cost.
 
 ## Images
 
