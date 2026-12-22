@@ -35,6 +35,7 @@ export type WiroChatModelId =
   | 'google/gemini-3-flash'
   | 'google/gemini-3-pro'
   | 'google/gemini-4-carbon'
+  | 'google/gemini-4-helium'
   | 'google/gemini-4-hydrogen'
   | 'google/gemini-4-neon'
   | 'google/gemma-4-31b-it'

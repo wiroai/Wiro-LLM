@@ -4,7 +4,8 @@
 
 `WiroChatModelId` lists the models the gateway serves today. The provider is the same as in 0.2.7.
 
-- New in the list: `claude/opus-5-6`, `claude/sonnet-5-6`, `openai/gpt-6-3-astra` and `meta/muse-glimmer-1-5-30b`.
+- New in the list: `claude/opus-5-6`, `claude/sonnet-5-6`, `google/gemini-4-helium`, `openai/gpt-6-3-astra` and
+  `meta/muse-glimmer-1-5-30b`.
 - `google/gemini-4-argon`, which the gateway no longer serves, is gone. `google/gemini-4-carbon` is still there.
 - Any model ID still works as a string.
 
