@@ -280,6 +280,56 @@ describe('experimental_startVideo and experimental_getVideoStatus', () => {
     });
   });
 
+  it('reads a finished task again until its charge is recorded', async () => {
+    vi.useFakeTimers();
+    try {
+      const outputs = [output(VIDEO_URL, 'video/mp4')];
+      const { wiro, taskRequests } = setup({
+        tools: { 'klingai/kling-v2-5-turbo': { ...KLING, discount: 60 } },
+        tasks: [
+          finishedTask({ chargedcost: null, outputs }),
+          finishedTask({ chargedcost: '0.002', outputs }),
+        ],
+      });
+      const pending = getVideoStatus(wiro.video('klingai/kling-v2-5-turbo'), {
+        operation: { taskId: '100' },
+      });
+      await vi.runAllTimersAsync();
+      expect(await pending).toMatchObject({
+        status: 'completed',
+        providerMetadata: { wiro: { cost: 0.002, videos: [{ cost: 0.002 }] } },
+      });
+      expect(taskRequests()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not wait for the charge of a model without a discount', async () => {
+    const { wiro, taskRequests } = setup({
+      tasks: [finishedTask({ chargedcost: null, outputs: [output(VIDEO_URL, 'video/mp4')] })],
+    });
+    const status = await getVideoStatus(wiro.video('klingai/kling-v2-5-turbo'), {
+      operation: { taskId: '100' },
+    });
+    expect(status).toMatchObject({
+      status: 'completed',
+      providerMetadata: { wiro: { cost: 0.005 } },
+    });
+    expect(taskRequests()).toHaveLength(1);
+  });
+
+  it('reports no cost for a failed task', async () => {
+    const { wiro, taskRequests } = setup({
+      tasks: [finishedTask({ pexit: '1', chargedcost: null })],
+    });
+    const status = await getVideoStatus(wiro.video('klingai/kling-v2-5-turbo'), {
+      operation: { taskId: '100' },
+    });
+    expect(status).toMatchObject({ status: 'error', providerMetadata: { wiro: { cost: 0 } } });
+    expect(taskRequests()).toHaveLength(1);
+  });
+
   it('reports a cancelled task as an error status', async () => {
     const { wiro } = setup({ tasks: [finishedTask({ status: 'task_cancel', pexit: '' })] });
     const status = await getVideoStatus(wiro.video('klingai/kling-v2-5-turbo'), {

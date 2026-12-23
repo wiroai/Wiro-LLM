@@ -44,6 +44,7 @@ import {
   type WiroFileInput,
   type WiroRunConfig,
   type WiroTaskReference,
+  withCharge,
 } from './wiro-run-api';
 
 const NUMBER_TYPES = new Set(['number', 'float', 'range']);
@@ -406,10 +407,13 @@ export class WiroVideoModel implements VideoModelV4 {
   }): Promise<VideoModelV4OperationStatusResult> {
     const timestamp = new Date();
     const reference = readOperation(options.operation);
-    const task = await getTask(this.config, reference, {
-      headers: options.headers,
-      abortSignal: options.abortSignal,
-    });
+    const request = { headers: options.headers, abortSignal: options.abortSignal };
+    const task = await withCharge(
+      this.config,
+      await getTask(this.config, reference, request),
+      reference,
+      { modelId: this.modelId, ...request },
+    );
     const taskId =
       task.id === undefined || task.id === null ? (reference.taskId ?? '') : String(task.id);
     const response = { timestamp, modelId: this.modelId, headers: undefined };
