@@ -340,6 +340,8 @@ Image, speech, transcription and video calls run as Wiro tasks, and each result 
 | `transcribe` | `providerMetadata.wiro` has `taskId`, `cost` and `elapsedSeconds`. |
 | `experimental_generateVideo` | `providerMetadata.wiro.videos[i]` has `taskId`, `cost`, `url` and `mediaType`. |
 
+`cost` is what your wallet paid, with any discount taken off, so a free run shows `0`. Wiro records the charge a moment after a task ends, and the provider checks for it up to five more times, a second apart. If it is still not there, `cost` is the task's list price.
+
 `url` is the file on Wiro's CDN, so you can hand a result to another model, such as an image to a video model, without uploading it again.
 
 The provider checks a task every 2 seconds at first, then less often, and waits up to 10 minutes. `createWiro({ poll: { intervalMs, timeoutMs } })` changes both for image, speech and transcription calls. `abortSignal` ends the wait.

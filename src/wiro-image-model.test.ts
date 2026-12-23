@@ -1,6 +1,6 @@
 import { APICallError, NoSuchModelError } from '@ai-sdk/provider';
 import { generateImage } from 'ai';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWiro, WiroTaskError } from './index';
 import {
   createMockWiro,
@@ -149,12 +149,71 @@ describe('generateImage', () => {
     ]);
   });
 
-  it('uses the task price until the charge is recorded', async () => {
-    const { wiro } = setup({
-      tasks: [finishedTask({ chargedcost: null, outputs: [output(`${CDN}/0.png`, 'image/png')] })],
+  describe('when the charge is not recorded yet', () => {
+    const outputs = [output(`${CDN}/0.png`, 'image/png')];
+    const uncharged = finishedTask({ chargedcost: null, outputs });
+    const charged = finishedTask({ chargedcost: '0.0025', outputs });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
     });
-    const result = await generateImage({ model: wiro.image('pruna/p-image'), prompt: 'A fox' });
-    expect(result.calls[0]?.providerMetadata?.wiro).toMatchObject({ cost: 0.005 });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function generate(mock: ReturnType<typeof setup>) {
+      const pending = generateImage({ model: mock.wiro.image('pruna/p-image'), prompt: 'A fox' });
+      await vi.runAllTimersAsync();
+      const result = await pending;
+      expect(result.image.uint8Array).toEqual(PNG_BYTES);
+      return result.calls[0]?.providerMetadata?.wiro as unknown;
+    }
+
+    it('reads the task again and reports what the wallet paid', async () => {
+      const mock = setup({ tasks: [uncharged, uncharged, charged] });
+      expect(await generate(mock)).toMatchObject({ cost: 0.0025 });
+      expect(mock.taskRequests()).toHaveLength(3);
+      expect(mock.runRequests()).toHaveLength(1);
+    });
+
+    it('reports 0 for a free run and does not read it again', async () => {
+      const mock = setup({ tasks: [finishedTask({ chargedcost: '0', outputs })] });
+      expect(await generate(mock)).toMatchObject({ cost: 0 });
+      expect(mock.taskRequests()).toHaveLength(1);
+    });
+
+    it('falls back to the list price after five more reads', async () => {
+      const mock = setup({ tasks: [uncharged] });
+      expect(await generate(mock)).toMatchObject({ cost: 0.005 });
+      expect(mock.taskRequests()).toHaveLength(6);
+    });
+
+    it('keeps the result when the reads fail', async () => {
+      const mock = setup({ tasks: [uncharged] });
+      const answer = mock.fetch.getMockImplementation();
+      let reads = 0;
+      mock.fetch.mockImplementation(async (input, init) => {
+        if (String(input).endsWith('/Task/Detail') && ++reads > 1) throw new TypeError('offline');
+        return answer?.(input, init) as Promise<Response>;
+      });
+      expect(await generate(mock)).toMatchObject({ cost: 0.005 });
+      expect(reads).toBe(6);
+    });
+
+    it('stops waiting when the call is aborted', async () => {
+      const mock = setup({ tasks: [uncharged] });
+      const controller = new AbortController();
+      const pending = generateImage({
+        model: mock.wiro.image('pruna/p-image'),
+        prompt: 'A fox',
+        abortSignal: controller.signal,
+      });
+      const failure = expect(pending).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(1_500);
+      controller.abort();
+      await failure;
+      expect(mock.taskRequests()).toHaveLength(2);
+    });
   });
 
   it('fills in required settings with their catalog defaults', async () => {
