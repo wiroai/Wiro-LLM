@@ -24,6 +24,8 @@ const P_IMAGE = tool('pruna/p-image', [
   param('seed', 'text', { defaultvalue: '0' }),
 ]);
 
+const DISCOUNTED = tool('pruna/p-image-2', [param('prompt', 'textarea')], { discount: 50 });
+
 const GPT_IMAGE = tool('openai/gpt-image-2-6-sunburst', [
   param('inputImage', 'combinefileinput', { defaultvalue: 'https://cdn.wiro.ai/sample.jpg' }),
   param('prompt', 'textarea', { required: true }),
@@ -62,6 +64,7 @@ const REMOVE_BACKGROUND = tool('wiro/remove-background', [
 
 const TOOLS = {
   'pruna/p-image': P_IMAGE,
+  'pruna/p-image-2': DISCOUNTED,
   'openai/gpt-image-2-6-sunburst': GPT_IMAGE,
   'wiro/flux-2-dev': FLUX,
   'wiro/remove-background': REMOVE_BACKGROUND,
@@ -161,8 +164,8 @@ describe('generateImage', () => {
       vi.useRealTimers();
     });
 
-    async function generate(mock: ReturnType<typeof setup>) {
-      const pending = generateImage({ model: mock.wiro.image('pruna/p-image'), prompt: 'A fox' });
+    async function generate(mock: ReturnType<typeof setup>, modelId = 'pruna/p-image-2') {
+      const pending = generateImage({ model: mock.wiro.image(modelId), prompt: 'A fox' });
       await vi.runAllTimersAsync();
       const result = await pending;
       expect(result.image.uint8Array).toEqual(PNG_BYTES);
@@ -174,6 +177,34 @@ describe('generateImage', () => {
       expect(await generate(mock)).toMatchObject({ cost: 0.0025 });
       expect(mock.taskRequests()).toHaveLength(3);
       expect(mock.runRequests()).toHaveLength(1);
+    });
+
+    it('does not wait on a model without a discount, whose charge is the list price', async () => {
+      const mock = setup({ tasks: [uncharged] });
+      const start = Date.now();
+      expect(await generate(mock, 'pruna/p-image')).toMatchObject({ cost: 0.005 });
+      expect(mock.taskRequests()).toHaveLength(1);
+      expect(Date.now() - start).toBeLessThan(1_000);
+    });
+
+    it('sees a discount that started after the model was first used', async () => {
+      const tools: Record<string, unknown> = { 'pruna/p-image': P_IMAGE };
+      const mock = setup({ tools, tasks: [charged, uncharged, charged] });
+      await generate(mock, 'pruna/p-image');
+      tools['pruna/p-image'] = { ...P_IMAGE, discount: 50 };
+      expect(await generate(mock, 'pruna/p-image')).toMatchObject({ cost: 0.0025 });
+    });
+
+    it('waits when the model cannot be read', async () => {
+      const mock = setup({ tasks: [uncharged, charged] });
+      const answer = mock.fetch.getMockImplementation();
+      let reads = 0;
+      mock.fetch.mockImplementation(async (input, init) => {
+        if (String(input).endsWith('/Tool/Detail') && ++reads > 1) throw new TypeError('offline');
+        return answer?.(input, init) as Promise<Response>;
+      });
+      expect(await generate(mock)).toMatchObject({ cost: 0.0025 });
+      expect(reads).toBe(2);
     });
 
     it('reports 0 for a free run and does not read it again', async () => {
@@ -204,7 +235,7 @@ describe('generateImage', () => {
       const mock = setup({ tasks: [uncharged] });
       const controller = new AbortController();
       const pending = generateImage({
-        model: mock.wiro.image('pruna/p-image'),
+        model: mock.wiro.image('pruna/p-image-2'),
         prompt: 'A fox',
         abortSignal: controller.signal,
       });

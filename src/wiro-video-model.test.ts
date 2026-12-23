@@ -285,6 +285,7 @@ describe('experimental_startVideo and experimental_getVideoStatus', () => {
     try {
       const outputs = [output(VIDEO_URL, 'video/mp4')];
       const { wiro, taskRequests } = setup({
+        tools: { 'klingai/kling-v2-5-turbo': { ...KLING, discount: 60 } },
         tasks: [
           finishedTask({ chargedcost: null, outputs }),
           finishedTask({ chargedcost: '0.002', outputs }),
@@ -302,6 +303,20 @@ describe('experimental_startVideo and experimental_getVideoStatus', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('does not wait for the charge of a model without a discount', async () => {
+    const { wiro, taskRequests } = setup({
+      tasks: [finishedTask({ chargedcost: null, outputs: [output(VIDEO_URL, 'video/mp4')] })],
+    });
+    const status = await getVideoStatus(wiro.video('klingai/kling-v2-5-turbo'), {
+      operation: { taskId: '100' },
+    });
+    expect(status).toMatchObject({
+      status: 'completed',
+      providerMetadata: { wiro: { cost: 0.005 } },
+    });
+    expect(taskRequests()).toHaveLength(1);
   });
 
   it('reports no cost for a failed task', async () => {

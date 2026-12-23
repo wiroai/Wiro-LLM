@@ -5,7 +5,7 @@
 The cost of an image, speech, transcription or video call is what your wallet paid. Chat calls are the same as in 0.2.8.
 
 - `providerMetadata.wiro.cost` often showed the list price, because Wiro records the charge a moment after a task ends and the provider did not look again. An image on `pruna/p-image-2`, which has a 50% discount, showed `0.003` while the wallet paid $0.0015.
-- The provider now checks for the charge again when it is not there yet, up to five times, a second apart. A call can take a second or two longer. If the charge is still not there, `cost` is the list price, and a check that fails never loses the result. `abortSignal` ends this wait too.
+- On a model with a discount for your account, the provider now checks for the charge again when it is not there yet, up to five times, a second apart, so a call can take a second or two longer. If the charge is still not there, `cost` is the list price, and a check that fails never loses the result. `abortSignal` ends this wait too.
 - The status of a video task that failed or was cancelled shows a cost of `0`, not the list price.
 
 ## 0.2.8

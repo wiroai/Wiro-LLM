@@ -229,11 +229,20 @@ function raceAbort<T>(promise: Promise<T>, abortSignal: AbortSignal | undefined)
   });
 }
 
-/** Loads a model's parameters with `POST /Tool/Detail`. */
+/** Loads a model's parameters. */
 export async function loadModelSchema(
   config: WiroRequestConfig,
   modelId: string,
 ): Promise<WiroModelSchema> {
+  return parseModelSchema(modelId, await loadTool(config, modelId));
+}
+
+/** Reads a model's row with `POST /Tool/Detail`. */
+async function loadTool(
+  config: WiroRequestConfig,
+  modelId: string,
+  abortSignal?: AbortSignal,
+): Promise<unknown> {
   const slug = splitModelId(modelId);
   if (!slug) throw invalidModelIdError(modelId);
   const url = `${config.baseURL}/Tool/Detail`;
@@ -263,11 +272,12 @@ export async function loadModelSchema(
         throw error;
       }
     },
+    abortSignal,
     fetch: config.fetch,
   });
   const tool = Array.isArray(value.tool) ? value.tool[0] : undefined;
   if (!tool) throw unknownModel();
-  return parseModelSchema(modelId, tool);
+  return tool;
 }
 
 export function invalidModelIdError(modelId: string): Error {
@@ -677,28 +687,58 @@ export async function waitForTask(
   }
 }
 
+/** Ends one read for the charge after a few seconds, or when the call is aborted. */
+function chargeReadSignal(abortSignal: AbortSignal | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(CHARGE_READ_TIMEOUT_MS);
+  return abortSignal ? AbortSignal.any([abortSignal, timeout]) : timeout;
+}
+
+/**
+ * Whether the model has a discount for this account now, so not from the
+ * schema kept for an hour. A model that cannot be read may have one.
+ */
+async function hasDiscount(
+  config: WiroRunConfig,
+  modelId: string,
+  abortSignal: AbortSignal | undefined,
+): Promise<boolean> {
+  try {
+    const tool = await loadTool(config, modelId, chargeReadSignal(abortSignal));
+    return Number((tool as { discount?: unknown }).discount) > 0;
+  } catch (error) {
+    if (abortSignal?.aborted) throw error;
+    return true;
+  }
+}
+
 /**
  * The task with what the wallet paid. Wiro records the charge a moment after a
- * run ends, so a task that succeeded with a null charge is read again. A read
- * that fails never costs the result: the task comes back as it was.
+ * run ends, so a task that succeeded with a null charge is read again. Without
+ * a discount the charge is the list price, so nothing waits for it. A read that
+ * fails never costs the result: the task comes back as it was.
  */
 export async function withCharge(
   config: WiroRunConfig,
   task: WiroTask,
   reference: WiroTaskReference,
   {
+    modelId,
     headers,
     abortSignal,
-  }: { headers?: Record<string, string | undefined>; abortSignal?: AbortSignal },
+  }: {
+    modelId: string;
+    headers?: Record<string, string | undefined>;
+    abortSignal?: AbortSignal;
+  },
 ): Promise<WiroTask> {
   if (taskOutcome(task) !== 'succeeded' || task.chargedcost !== null) return task;
+  if (!(await hasDiscount(config, modelId, abortSignal))) return task;
   for (let read = 0; read < CHARGE_READS; read++) {
     await delay(CHARGE_READ_DELAY_MS, { abortSignal });
-    const timeout = AbortSignal.timeout(CHARGE_READ_TIMEOUT_MS);
     try {
       const { chargedcost } = await getTask(config, reference, {
         headers,
-        abortSignal: abortSignal ? AbortSignal.any([abortSignal, timeout]) : timeout,
+        abortSignal: chargeReadSignal(abortSignal),
       });
       if (chargedcost !== undefined && chargedcost !== null) return { ...task, chargedcost };
     } catch (error) {
@@ -922,7 +962,7 @@ export async function runTask(
     throw unsuccessfulTaskError(task, modelId, outcome);
   }
   return {
-    task: await withCharge(config, task, reference, { headers, abortSignal }),
+    task: await withCharge(config, task, reference, { modelId, headers, abortSignal }),
     taskId: started.taskId || String(task.id ?? ''),
     responseHeaders: started.responseHeaders,
     requestBody: body.type === 'json' ? body.body : body.values,

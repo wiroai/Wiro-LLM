@@ -412,7 +412,7 @@ export class WiroVideoModel implements VideoModelV4 {
       this.config,
       await getTask(this.config, reference, request),
       reference,
-      request,
+      { modelId: this.modelId, ...request },
     );
     const taskId =
       task.id === undefined || task.id === null ? (reference.taskId ?? '') : String(task.id);
