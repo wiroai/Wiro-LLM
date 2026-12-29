@@ -84,6 +84,7 @@ console.log(response.output_text, response.usage?.cost);
 ```
 
 - Replies are stored unless you pass `store: false`. Continue a stored one with `previous_response_id: response.id`.
+- A [Data Retention](https://wiro.ai/docs/data-retention) rule of the account or the team can delete a stored reply sooner, or store none (`store` is then `false` in the answer). A later turn gets `response_not_found`: send the whole conversation in `input` instead.
 - Tools: send each result as a `function_call_output` input item with the call's `call_id`.
 - Structured output, flat: `"text": {"format": {"type": "json_schema", "name": "city", "schema": {...}, "strict": true}}`.
 - Streaming sends events from `response.created` to `response.completed` (or `response.incomplete`), then `data: [DONE]`.
