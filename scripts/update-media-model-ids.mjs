@@ -34,11 +34,6 @@ const GROUPS = [
 // shutdown date.
 const HIDDEN = /uncensored|decensored|abliterated|obliterated|heretic|nsfw/i;
 const SHUTTING_DOWN = new Set([
-  'wiroai/flux-upscaler', // 2026-12-14, successor kandinskylab/kandinsky-imagesr-2-0
-  'black-forest-labs/flux-1-fill-dev', // 2026-12-14, successor yijunwang2/moss-anypaint
-  'fireredteam/firered-image-edit', // 2026-12-14, successor fireredteam/firered-image-edit-1-1
-  'google/gemini-3-1-tts', // 2026-12-17, successor google/gemini-3-8-flash-tts
-  'google/gemini-2-5-tts', // 2026-12-17, successor google/gemini-3-8-flash-tts
   'openai/gpt-image-2', // 2027-02-10, successor openai/gpt-image-2-6-sunburst
   'openai/gpt-image-2-custom', // 2027-02-10, successor openai/gpt-image-2-6-sunburst-custom
 ]);

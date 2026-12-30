@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.10
+
+The model ID types for autocomplete list today's catalog. The provider is the same as in 0.2.9.
+
+- `WiroChatModelId` lists `wiro/qwen-4-35b-a3b` instead of `alibaba/qwen-4-35b-a3b`, which Wiro retires on January 5, 2027. Code that uses the old ID has to switch before then.
+- The media lists have 28 new models, among them `bytedance/seedance-2-6`, `ideogram/v4-6`, `meta/muse-video-2`, `heygen/avatar-6` and `topaz/image-upscale`.
+- Any model ID still works as a string.
+
 ## 0.2.9
 
 The cost of an image, speech, transcription or video call is what your wallet paid. Chat calls are the same as in 0.2.8.
