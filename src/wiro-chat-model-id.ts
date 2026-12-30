@@ -2,12 +2,12 @@
  * Model IDs the Wiro LLM gateway serves. The list is a snapshot of
  * `GET https://llm.wiro.ai/v1/models` and gives editor autocomplete. Any other
  * `owner/model` string is accepted too, so models added later work without an
- * update of this package. Models their maker shuts down soon are left out
- * (openai/gpt-5-4-nano, until 2027-04-01), so new code starts on their
- * successor (openai/gpt-6-luna).
+ * update of this package. Models that shut down soon are left out, so new code
+ * starts on their successor: alibaba/qwen-4-35b-a3b (until 2027-01-05) on
+ * wiro/qwen-4-35b-a3b, openai/gpt-5-4-nano (until 2027-04-01) on
+ * openai/gpt-6-luna.
  */
 export type WiroChatModelId =
-  | 'alibaba/qwen-4-35b-a3b'
   | 'alibaba/qwen-4-max'
   | 'amazon/ergo-v1'
   | 'bytedance/seed-v2-1-turbo'
@@ -86,6 +86,7 @@ export type WiroChatModelId =
   | 'ricursiveai/ripple-65b-preview'
   | 'sensenova/sensenova-loop-9b'
   | 'thinkingmachines/inkling-2-mini'
+  | 'wiro/qwen-4-35b-a3b'
   | 'xai/grok-4-1-fast'
   | 'xai/grok-4-20'
   | 'xai/grok-4-5'
